@@ -33,7 +33,7 @@ Url: https://github.com/Ezyweb-uk/vvveb-order-value-shipping-plugin
 Description: Shipping charged by order value tiers, per destination region group, with an optional free shipping threshold.
 Author: Ezyweb.uk
 Author url: https://ezyweb.uk
-Version: 0.3
+Version: 0.4
 Thumb: order-value-shipping.svg
 Settings: /admin/index.php?module=plugins/order-value-shipping/settings
 */
@@ -57,6 +57,12 @@ class OrderValueShipping {
 		$settings = getSetting($this->namespace, null, []);
 		$shipping = ShippingApi::getInstance();
 
+		//core keeps shipping methods by name (the radio value, the checkout session and the site default
+		//shipping method all use it), so each method needs its own name. Methods with the same title
+		//(e.g. two called "Royal Mail" for different zones) get -2, -3 ... added in settings order;
+		//otherwise a later method with the same title replaced the earlier one.
+		$used = [];
+
 		foreach ($settings as $method) {
 			$lang = $method['lang'][Locale::getLanguageId()] ?? [];
 
@@ -65,7 +71,16 @@ class OrderValueShipping {
 				$method += $lang;
 			}
 
-			$name = slugify($lang['title'] ?? $this->namespace);
+			$base = slugify($lang['title'] ?? '') ?: $this->namespace;
+			$name = $base;
+
+			for ($n = 2; isset($used[$name]); $n++) {
+				$name = $base . '-' . $n;
+			}
+
+			$used[$name]       = true;
+			$method['ovs_key'] = $name;
+
 			$shipping->registerMethod($name, ShippingMethod::class, $method);
 		}
 	}

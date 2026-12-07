@@ -177,7 +177,8 @@ class Shipping extends ShippingMethod {
 			?? '';
 
             // Set unique method key
-		$methodKey = $this->method_data['shipping_method_id'] ?? $this->method_data['code'] ?? $this->namespace;
+		//the name this method is registered under (unique per method, see plugin.php init())
+		$methodKey = $this->method_data['ovs_key'] ?? $this->method_data['shipping_method_id'] ?? $this->namespace;
 
 		$this->method_data['id']                 = 'order_value_shipping';
 		$this->method_data['key']                = 'order_value_shipping';
@@ -189,7 +190,8 @@ class Shipping extends ShippingMethod {
 
 		$this->getCost();
 		
-		if (isset($_SESSION['cart']['shipping_method']) && str_contains($_SESSION['cart']['shipping_method'], $this->namespace)) {
+		//only the method the customer chose adds its cost (any match on the plugin name let several do it)
+		if (isset($_SESSION['cart']['shipping_method']) && $_SESSION['cart']['shipping_method'] === $methodKey) {
 			$this->setMethod();
 		}
 	

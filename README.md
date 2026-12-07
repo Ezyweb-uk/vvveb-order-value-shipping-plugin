@@ -87,8 +87,14 @@ Tested on Vvveb 1.0.9.0 with Landing:
 
 ## Version history
 
-- **0.3** (2026-11-23): current release, tested with Vvveb 1.0.9.0 and the Oct 2026 Landing theme. Earlier
-  versions were development releases.
+- **0.4** (2026-12-07): methods with the same title, e.g. two called "Royal Mail" for different zones, now
+  both work. Vvveb keeps shipping methods by a name made from the title, so the later one replaced the
+  earlier one and its zone showed "No shipping methods". Repeated titles now get `-2`, `-3` … added to that
+  name (`royal-mail`, `royal-mail-2`); unique titles keep the names they had. Only the chosen method adds
+  its cost. Tested on Vvveb 1.0.9.0: UK mainland, UK non-mainland and worldwide orders each charged their
+  own zone's price.
+- **0.3** (2026-11-23): tested with Vvveb 1.0.9.0 and the Oct 2026 Landing theme. Earlier versions were
+  development releases.
 
 
 ## Licence
